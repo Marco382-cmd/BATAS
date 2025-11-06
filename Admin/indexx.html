@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Financial Assistance Portal - Client</title>
+  <style>
+    /* ==== STYLES (Same as original) ==== */
+    :root{
+      --bg: #0b1020;
+      --panel: #111731;
+      --panel-2: #0f142b;
+      --text: #e8ecf8;
+      --muted: #a7afd1;
+      --brand: #6ea8fe;
+      --brand-2:#98c1ff;
+      --accent:#5eead4;
+      --danger:#ff6b6b;
+      --warning:#ffd166;
+      --success:#32d296;
+      --radius: 16px;
+      --radius-sm: 12px;
+      --shadow: 0 10px 30px rgba(0,0,0,.35);
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0; background: radial-gradient(1200px 700px at 10% -10%, #182042, transparent),
+      radial-gradient(800px 400px at 110% 10%, #12204a, transparent), var(--bg);
+      color:var(--text); font: 15px/1.45 system-ui, -apple-system, Segoe UI, Roboto, Inter, "Helvetica Neue", Arial, Noto Sans, "Apple Color Emoji","Segoe UI Emoji";
+    }
+    .container{max-width:1200px;margin:0 auto;padding:24px}
+    .app-header{display:flex;align-items:center;gap:16px;justify-content:space-between;margin-bottom:20px}
+    .brand{display:flex;align-items:center;gap:12px}
+    .logo{width:36px;height:36px;border-radius:12px;background:linear-gradient(135deg,var(--brand),var(--accent));box-shadow:var(--shadow)}
+    .brand h1{font-size:18px;margin:0}
+    .actions{display:flex;gap:10px;flex-wrap:wrap}
+    .btn{border:1px solid #26335b;background:linear-gradient(180deg,var(--panel),var(--panel-2)); color:var(--text);padding:10px 14px;border-radius:12px;cursor:pointer;box-shadow:0 2px 0 #0c1226;transition:.15s}
+    .btn:hover{transform:translateY(-1px)}
+    .btn.primary{background:linear-gradient(180deg, #2b62ff, #1741d0); border-color:#2043c6}
+    .btn.ghost{background:transparent}
+    .grid{display:grid;gap:16px;grid-template-columns: 260px 1fr;}
+    @media (max-width: 900px){.grid{grid-template-columns: 1fr}}
+    .card{background:linear-gradient(180deg,var(--panel),var(--panel-2)); border:1px solid #273060; border-radius:var(--radius); box-shadow:var(--shadow)}
+    .card .card-header{padding:16px 16px 0 16px}
+    .card .card-body{padding:16px}
+    label{font-size:12px;color:var(--muted)}
+    input[type="text"], select{width:100%;padding:10px 12px;border-radius:10px;border:1px solid #2a335d;background:#0d1433;color:var(--text)}
+    .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+    .chip{font-size:12px;padding:6px 10px;border-radius:999px;border:1px solid #2a335d;background:#0d1433;color:var(--muted);cursor:pointer}
+    .programs{display:grid;grid-template-columns: repeat( auto-fit, minmax(260px, 1fr)); gap:16px}
+    .program .tag{position:absolute; top:12px; right:12px; font-size:12px; padding:6px 10px; border-radius:999px; border:1px solid #2a335d; background:#0d1433; color:var(--muted)}
+    .status-open{color:#072; background:rgba(50,210,150,.15); border-color:rgba(50,210,150,.35)}
+    .status-closed{color:#5b1111; background:rgba(255,107,107,.15); border-color:rgba(255,107,107,.35)}
+    .meta{display:flex;flex-wrap:wrap;gap:8px;color:var(--muted);font-size:12px}
+    .pill{padding:6px 8px;border-radius:999px;border:1px dashed #34406e}
+    .cta{display:flex;gap:8px;margin-top:10px}
+    .badge{font-size:12px;padding:6px 10px;border-radius:999px;border:1px solid #2a335d;background:#0d1433;color:var(--muted)}
+    .toast{position:fixed; left:50%; transform:translateX(-50%); bottom:24px; background:#05112c; color:var(--text); padding:10px 14px; border:1px solid #2a335d; border-radius:10px; opacity:0; pointer-events:none; transition:.3s;}
+    .toast.show{opacity:1; bottom:32px}
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="app-header">
+      <div class="brand">
+        <div class="logo"></div>
+        <h1>Financial Assistance Portal</h1>
+      </div>
+      <div class="actions">
+        <button class="btn ghost" onclick="toggleTheme()">Toggle Glow</button>
+      </div>
+    </header>
+
+    <!-- Client View -->
+    <section id="client">
+      <div class="grid">
+        <!-- Filters -->
+        <aside class="card">
+          <div class="card-header">
+            <h2 style="margin:0;font-size:16px">Find Assistance</h2>
+          </div>
+          <div class="card-body">
+            <label>Search</label>
+            <input id="search" type="text" oninput="renderPrograms()" placeholder="e.g., tuition, medical">
+            <label>Category</label>
+            <select id="category" onchange="renderPrograms()">
+              <option value="">All</option>
+              <option>Education</option>
+              <option>Medical</option>
+              <option>Housing</option>
+              <option>Livelihood</option>
+            </select>
+            <label>Status</label>
+            <select id="status" onchange="renderPrograms()">
+              <option value="">All</option>
+              <option value="open">Open</option>
+              <option value="closed">Closed</option>
+            </select>
+            <label>Quick filters</label>
+            <div class="chips">
+              <span class="chip" onclick="chip('new')">New</span>
+              <span class="chip" onclick="chip('gov')">Government</span>
+              <span class="chip" onclick="chip('ngo')">NGO</span>
+            </div>
+          </div>
+        </aside>
+
+        <!-- Results -->
+        <main>
+          <div class="card" style="margin-bottom:16px">
+            <div class="card-body">
+              <span class="badge" id="resultCount">0 programs</span>
+              <label style="margin-left:auto">Sort</label>
+              <select id="sort" onchange="renderPrograms()">
+                <option value="recent">Most recent</option>
+                <option value="deadline">Deadline</option>
+                <option value="amount">Amount</option>
+              </select>
+            </div>
+          </div>
+          <div class="programs" id="programs"></div>
+        </main>
+      </div>
+    </section>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <template id="programCardTpl">
+    <article class="card program">
+      <span class="tag">New</span>
+      <div class="card-body">
+        <div class="meta">
+          <span class="pill provider"></span>
+          <span class="pill category"></span>
+        </div>
+        <h3 class="title"></h3>
+        <p class="desc"></p>
+        <div class="meta">
+          <span class="badge amount"></span>
+          <span class="badge deadline"></span>
+          <span class="badge status"></span>
+          <span class="badge eligibility"></span>
+        </div>
+        <div class="cta">
+          <button class="btn">Details</button>
+          <button class="btn primary">Apply</button>
+        </div>
+      </div>
+    </article>
+  </template>
+
+  <script>
+    const programs = [
+      { title: 'City Scholarship 2025', category: 'Education', amount: 15000, deadline: nextDays(30), status: 'open', provider: 'LGU', isNew: true, desc: 'For city residents.', eligibility: 'GWA 88%+' },
+      { title: 'Emergency Medical Aid', category: 'Medical', amount: 8000, deadline: nextDays(10), status: 'open', provider: 'NGO', isNew: true, desc: 'Partial reimbursement.', eligibility: 'Proof of admission' },
+    ];
+    const filters = { search:'', category:'', status:'', quick:new Set(), sort:'recent' };
+    const el = { programs:document.getElementById('programs'), resultCount:document.getElementById('resultCount'), toast:document.getElementById('toast') };
+
+    function nextDays(n){ const d=new Date(); d.setDate(d.getDate()+n); return d.toISOString().slice(0,10); }
+    function chip(key){ filters.quick.has(key) ? filters.quick.delete(key) : filters.quick.add(key); renderPrograms(); }
+    function toggleTheme(){ document.body.style.background = document.body.style.background.includes('radial-gradient') ? 'var(--bg)' : 'radial-gradient(1200px 700px at 10% -10%, #182042, transparent), radial-gradient(800px 400px at 110% 10%, #12204a, transparent), var(--bg)'; }
+    function renderPrograms(){
+      filters.search = document.getElementById('search').value.toLowerCase();
+      filters.category = document.getElementById('category').value;
+      filters.status = document.getElementById('status').value;
+      filters.sort = document.getElementById('sort').value;
+      let list = [...programs];
+      if(filters.search) list = list.filter(p => (p.title + p.desc).toLowerCase().includes(filters.search));
+      if(filters.category) list = list.filter(p => p.category === filters.category);
+      if(filters.status) list = list.filter(p => p.status === filters.status);
+      el.programs.innerHTML = ''; el.resultCount.textContent = `${list.length} program${list.length!==1?'s':''}`;
+      list.forEach(p => { const tpl=document.getElementById('programCardTpl').content.cloneNode(true); tpl.querySelector('.title').textContent=p.title; tpl.querySelector('.desc').textContent=p.desc; tpl.querySelector('.provider').textContent=p.provider; tpl.querySelector('.category').textContent=p.category; tpl.querySelector('.amount').textContent=`₱${p.amount}`; tpl.querySelector('.deadline').textContent=`Deadline: ${p.deadline}`; tpl.querySelector('.status').textContent=`Status: ${p.status}`; tpl.querySelector('.eligibility').textContent=p.eligibility; tpl.querySelector('.tag').textContent = p.isNew ? 'New':'Updated'; tpl.querySelector('.status').classList.add(p.status==='open'?'status-open':'status-closed'); el.programs.appendChild(tpl); });
+    }
+    renderPrograms();
+  </script>
+</body>
+</html>
